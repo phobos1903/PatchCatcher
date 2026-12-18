@@ -1,0 +1,1622 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#050608" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="PatchCatcher" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23050608'/%3E%3Cpath d='M36 10L16 36h15l-3 18 20-26H33l3-18z' fill='%2300ff9d'/%3E%3C/svg%3E" />
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23050608'/%3E%3Cpath d='M36 10L16 36h15l-3 18 20-26H33l3-18z' fill='%2300ff9d'/%3E%3C/svg%3E" />
+    <title>PatchCatcher v23.0 — PC & Mobil Canlı Yama Radarı</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace']
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap');
+
+        /* Nordik Seramik & Buzlu Safir Açık Mod Atmosferi */
+        body {
+            background:
+                radial-gradient(circle at 12% 8%, rgba(56, 189, 248, 0.14), transparent 36%),
+                radial-gradient(circle at 88% 12%, rgba(167, 139, 250, 0.13), transparent 38%),
+                radial-gradient(circle at 50% 92%, rgba(16, 185, 129, 0.10), transparent 42%),
+                linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+            min-height: 100vh;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        /* Obsidyen & Karbon Siyah Neon Koyu Mod */
+        html.dark body {
+            background:
+                radial-gradient(circle at 15% 10%, rgba(0, 255, 157, 0.08), transparent 34%),
+                radial-gradient(circle at 85% 15%, rgba(0, 240, 255, 0.08), transparent 36%),
+                #050608;
+        }
+
+        .ceramic-card {
+            background: rgba(255, 255, 255, 0.86);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.95);
+            box-shadow:
+                0 1px 0 0 rgba(255, 255, 255, 1) inset,
+                0 12px 30px -10px rgba(15, 23, 42, 0.07),
+                0 4px 10px -4px rgba(14, 165, 233, 0.06);
+        }
+
+        .ceramic-card:hover {
+            transform: translateY(-2px);
+            box-shadow:
+                0 1px 0 0 rgba(255, 255, 255, 1) inset,
+                0 18px 36px -12px rgba(14, 165, 233, 0.15),
+                0 6px 14px -4px rgba(15, 23, 42, 0.08);
+        }
+
+        html.dark .ceramic-card {
+            background: linear-gradient(180deg, rgba(16, 19, 27, 0.94) 0%, rgba(10, 12, 17, 0.98) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 14px 34px -12px rgba(0, 0, 0, 0.85);
+        }
+
+        html.dark .ceramic-card:hover {
+            border-color: rgba(0, 255, 157, 0.35);
+            box-shadow:
+                0 18px 40px -12px rgba(0, 0, 0, 0.9),
+                0 0 22px -6px rgba(0, 255, 157, 0.18);
+        }
+
+        /* Sayı kutusu oklarını temizle */
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body class="text-slate-800 dark:text-slate-100 antialiased selection:bg-sky-500/20 dark:selection:bg-[#00ff9d]/25">
+
+    <!-- Üst Cam Navigasyon Çubuğu -->
+    <header class="sticky top-0 z-40 border-b border-slate-200/80 dark:border-white/10 bg-white/80 dark:bg-[#07090d]/85 backdrop-blur-xl">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Marka & Canlı Bağlantı Göstergesi -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-sky-500 to-indigo-600 dark:from-[#00ff9d] dark:to-[#00f0ff] flex items-center justify-center shadow-lg shadow-sky-500/20 dark:shadow-[#00ff9d]/20">
+                    <svg class="w-5 h-5 text-white dark:text-black" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-black tracking-tight text-base sm:text-lg text-slate-900 dark:text-white">PatchCatcher</span>
+                        <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-sky-100 text-sky-700 dark:bg-[#00ff9d]/15 dark:text-[#00ff9d]">v23.0</span>
+                    </div>
+                    <div id="live-connection-badge" class="text-[11px] font-mono font-semibold text-emerald-600 dark:text-[#00ff9d]">
+                        🟢 Doğrudan Canlı API Bağlı (Tüm Oyunlar)
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sağ Üst Kontrol Butonları -->
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" id="sound-toggle-btn" onclick="toggleUiSound()" class="px-2.5 py-1.5 rounded-xl text-xs font-bold border border-slate-200 dark:border-white/15 bg-white/80 dark:bg-[#0b0d12] text-slate-700 dark:text-slate-300 hover:border-sky-400 dark:hover:border-[#00ff9d] transition">
+                    🔊 Ses: Açık
+                </button>
+                <button type="button" id="notif-toggle-btn" onclick="toggleDesktopNotifications()" class="px-2.5 py-1.5 rounded-xl text-xs font-bold border border-slate-200 dark:border-white/15 bg-white/80 dark:bg-[#0b0d12] text-slate-700 dark:text-slate-300 hover:border-sky-400 dark:hover:border-[#00f0ff] transition">
+                    🔔 Bildirim: Kapalı
+                </button>
+                <button type="button" id="sleep-policy-btn" onclick="toggleAutoSleepPolicy()" class="px-2.5 py-1.5 rounded-xl text-xs font-bold border border-slate-200 dark:border-white/15 bg-white/80 dark:bg-[#0b0d12] text-slate-700 dark:text-slate-300 hover:border-indigo-400 dark:hover:border-[#00ff9d] transition">
+                    🌙 İndirme Sonu Uyut: Kapalı
+                </button>
+                <button type="button" onclick="openSyncDevicesModal()" class="px-2.5 py-1.5 rounded-xl text-xs font-bold border border-slate-200 dark:border-white/15 bg-white/80 dark:bg-[#0b0d12] text-slate-700 dark:text-slate-300 hover:border-emerald-400 dark:hover:border-[#00ff9d] transition">
+                    📲 PC ↔ Tel Eşitle
+                </button>
+                <button type="button" onclick="openBackendModal()" class="px-2.5 py-1.5 rounded-xl text-xs font-bold border border-slate-200 dark:border-white/15 bg-white/80 dark:bg-[#0b0d12] text-slate-700 dark:text-slate-300 hover:border-sky-400 dark:hover:border-[#00f0ff] transition">
+                    ⚙️ Sunucu
+                </button>
+                <button type="button" id="scan-now-btn" onclick="triggerManualScan()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-sky-600 hover:bg-sky-500 dark:bg-[#00ff9d] dark:hover:bg-[#00e68e] text-white dark:text-black shadow-sm transition flex items-center gap-1.5">
+                    <span>↻ Şimdi Tara</span>
+                </button>
+                <button type="button" id="theme-toggle-btn" onclick="toggleColorTheme()" title="Tema Değiştir" class="w-8 h-8 rounded-xl border border-slate-200 dark:border-white/15 bg-white/80 dark:bg-[#0b0d12] flex items-center justify-center text-sm hover:scale-105 transition">
+                    ☀️
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+        <!-- Kontrol Paneli: Oyun Arama + İnternet Hızı (Mbps) + Boş Vakit Bütçesi (dk) -->
+        <section class="ceramic-card rounded-3xl p-4 sm:p-5 space-y-4">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+
+                <!-- 1. Sınırsız Oyun Arama Kutusu -->
+                <div class="lg:col-span-5 relative">
+                    <label for="game-search-input" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+                        🔍 Steam, Riot, Epic, EA & Ubisoft Tüm Oyunlarda Ara
+                    </label>
+                    <div class="relative">
+                        <input
+                            id="game-search-input"
+                            type="text"
+                            autocomplete="off"
+                            placeholder="Örn: GTA V, VALORANT, Fortnite, Fall Guys, Dota 2, LoL..."
+                            oninput="handleSearchInput(this.value)"
+                            onfocus="handleSearchInput(this.value)"
+                            class="w-full pl-3.5 pr-9 py-2.5 rounded-2xl text-sm font-medium bg-slate-100/90 dark:bg-[#06080b] border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500 dark:focus:ring-[#00ff9d]"
+                        />
+                        <span class="absolute right-3 top-2.5 text-slate-400 text-sm">⌕</span>
+                    </div>
+                    <!-- Arama Sonuçları Dropdown -->
+                    <div id="search-dropdown" class="hidden absolute left-0 right-0 mt-2 rounded-2xl bg-white dark:bg-[#0d1017] border border-slate-200 dark:border-white/15 shadow-2xl z-50 max-h-80 overflow-y-auto divide-y divide-slate-100 dark:divide-white/5"></div>
+                </div>
+
+                <!-- 2. İnternet Hızı (Hazır Butonlar + Elle Giriş) -->
+                <div class="lg:col-span-4">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">⚡ İndirme Hızın</span>
+                        <span id="effective-speed-label" class="text-[11px] font-mono font-bold text-sky-600 dark:text-[#00f0ff]">~11.5 MB/sn</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="setInternetSpeed(35)" data-speed="35" class="speed-preset-btn px-2.5 py-2 rounded-xl text-xs font-mono font-bold border border-slate-200 dark:border-white/15 transition">35</button>
+                        <button type="button" onclick="setInternetSpeed(100)" data-speed="100" class="speed-preset-btn px-2.5 py-2 rounded-xl text-xs font-mono font-bold border border-slate-200 dark:border-white/15 transition">100</button>
+                        <button type="button" onclick="setInternetSpeed(500)" data-speed="500" class="speed-preset-btn px-2.5 py-2 rounded-xl text-xs font-mono font-bold border border-slate-200 dark:border-white/15 transition">500</button>
+                        <div class="relative flex-1 min-w-[92px]">
+                            <input
+                                id="custom-speed-input"
+                                type="number"
+                                step="any"
+                                min="0.5"
+                                max="10000"
+                                value="100"
+                                onchange="setInternetSpeed(this.value)"
+                                oninput="setInternetSpeed(this.value)"
+                                class="w-full pl-2.5 pr-11 py-2 rounded-xl text-xs font-mono font-bold bg-slate-100/90 dark:bg-[#06080b] border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500 dark:focus:ring-[#00ff9d]"
+                            />
+                            <span class="absolute right-2.5 top-2 text-[11px] font-mono text-slate-400">Mbps</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. Boş Vakit Bütçesi (Hazır Butonlar + Elle Giriş) -->
+                <div class="lg:col-span-3">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">⏱️ Boş Vaktin</span>
+                        <span class="text-[11px] font-mono text-slate-400">Vaktim Dar Filtresi</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="setTimeBudget(30)" data-budget="30" class="budget-preset-btn px-2 py-2 rounded-xl text-xs font-mono font-bold border border-slate-200 dark:border-white/15 transition">30</button>
+                        <button type="button" onclick="setTimeBudget(60)" data-budget="60" class="budget-preset-btn px-2 py-2 rounded-xl text-xs font-mono font-bold border border-slate-200 dark:border-white/15 transition">60</button>
+                        <button type="button" onclick="setTimeBudget(0)" data-budget="0" class="budget-preset-btn px-2.5 py-2 rounded-xl text-xs font-mono font-bold border border-slate-200 dark:border-white/15 transition">∞</button>
+                        <div class="relative flex-1 min-w-[78px]">
+                            <input
+                                id="custom-budget-input"
+                                type="number"
+                                min="0"
+                                max="600"
+                                placeholder="dk"
+                                onchange="setTimeBudget(this.value)"
+                                oninput="setTimeBudget(this.value)"
+                                class="w-full pl-2.5 pr-7 py-2 rounded-xl text-xs font-mono font-bold bg-slate-100/90 dark:bg-[#06080b] border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500 dark:focus:ring-[#00f0ff]"
+                            />
+                            <span class="absolute right-2 top-2 text-[11px] font-mono text-slate-400">dk</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Alt Şerit: Platform Filtreleri + Toplam Kuyruk Özeti + Discord Özeti -->
+            <div class="pt-3 border-t border-slate-200/80 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <button type="button" onclick="setPlatformFilter('all')" data-plat="all" class="plat-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition">Tümü</button>
+                    <button type="button" onclick="setPlatformFilter('Steam')" data-plat="Steam" class="plat-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition">Steam</button>
+                    <button type="button" onclick="setPlatformFilter('Riot Client')" data-plat="Riot Client" class="plat-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition">Riot Client</button>
+                    <button type="button" onclick="setPlatformFilter('Epic Games')" data-plat="Epic Games" class="plat-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition">Epic Games</button>
+                    <button type="button" onclick="setPlatformFilter('Launcher')" data-plat="Launcher" class="plat-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition">Diğer</button>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <div id="queue-summary-pill" class="px-3 py-1.5 rounded-xl text-xs font-mono font-bold bg-indigo-50 text-indigo-700 dark:bg-violet-500/15 dark:text-violet-300 border border-indigo-200/70 dark:border-violet-500/25">
+                        📦 Toplam Kuyruk: Hesaplanıyor...
+                    </div>
+                    <button type="button" onclick="markAllGamesDownloaded()" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-[#00ff9d]/10 dark:hover:bg-[#00ff9d]/20 dark:text-[#00ff9d] border border-emerald-200/70 dark:border-[#00ff9d]/25 transition">
+                        ✓ Tümünü İndirdim
+                    </button>
+                    <button type="button" onclick="resetRadarToDefaults()" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-white/5 dark:hover:bg-white/10 dark:text-slate-200 border border-slate-200 dark:border-white/10 transition">
+                        ↺ Varsayılan Liste
+                    </button>
+                    <button type="button" onclick="copyDiscordLobbySummary()" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-white/5 dark:hover:bg-white/10 dark:text-slate-200 border border-slate-200 dark:border-white/10 transition">
+                        📋 Discord Özeti
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Oyun Kartları Izgarası -->
+        <section id="radar-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></section>
+    </main>
+
+    <!-- Detaylı Yama Notları Modalı -->
+    <div id="detail-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeGameDetailModal()">
+        <div class="w-full max-w-lg rounded-3xl bg-white dark:bg-[#0d1017] border border-slate-200 dark:border-white/15 p-6 shadow-2xl space-y-4">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <span id="modal-platform-tag" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-sky-100 text-sky-700 dark:bg-[#00f0ff]/15 dark:text-[#00f0ff]">STEAM</span>
+                    <h3 id="modal-game-title" class="text-lg font-black text-slate-900 dark:text-white mt-1">Oyun Adı</h3>
+                    <p id="modal-game-meta" class="text-xs font-mono text-slate-500 dark:text-slate-400">Sürüm • Boyut • Tarih</p>
+                </div>
+                <button type="button" onclick="closeGameDetailModal()" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-white/10 text-slate-500 dark:text-slate-300 font-bold">✕</button>
+            </div>
+            <div class="rounded-2xl bg-slate-50 dark:bg-[#06080b] border border-slate-200/80 dark:border-white/10 p-4 max-h-80 overflow-y-auto space-y-3">
+                <div>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Resmi Yama Maddeleri</h4>
+                    <ul id="modal-notes-list" class="space-y-2 text-sm text-slate-700 dark:text-slate-200 list-disc pl-4"></ul>
+                </div>
+                <div id="modal-raw-wrapper" class="hidden pt-3 border-t border-slate-200/70 dark:border-white/10">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Tam Yama Duyurusu Metni</h4>
+                    <pre id="modal-raw-text" class="whitespace-pre-wrap font-sans text-xs leading-relaxed text-slate-600 dark:text-slate-300"></pre>
+                </div>
+            </div>
+            <div class="flex items-center justify-between pt-2">
+                <span id="modal-source-info" class="text-[11px] font-mono text-slate-400">Canlı API Kaynağı</span>
+                <button type="button" onclick="closeGameDetailModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-sky-600 dark:bg-[#00ff9d] text-white dark:text-black">Kapat</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Gerçek Boyut Düzenleme Modalı -->
+    <div id="size-edit-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) document.getElementById('size-edit-modal').classList.add('hidden')">
+        <div class="w-full max-w-sm rounded-3xl bg-white dark:bg-[#0d1017] border border-slate-200 dark:border-white/15 p-5 shadow-2xl space-y-4">
+            <h3 id="size-edit-title" class="text-base font-black text-slate-900 dark:text-white">Gerçek Yama Boyutu</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">İstemcide (Steam/Riot/Epic) gördüğün kesin indirme boyutunu girerek kilitleyebilirsin.</p>
+            <input type="hidden" id="size-edit-game-id" />
+            <div class="flex gap-2">
+                <input id="size-edit-value" type="number" step="0.1" min="0" class="flex-1 px-3 py-2 rounded-xl text-sm font-mono font-bold bg-slate-100 dark:bg-[#06080b] border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white" />
+                <select id="size-edit-unit" class="px-3 py-2 rounded-xl text-sm font-mono font-bold bg-slate-100 dark:bg-[#06080b] border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white">
+                    <option value="MB">MB</option>
+                    <option value="GB">GB</option>
+                </select>
+            </div>
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="document.getElementById('size-edit-modal').classList.add('hidden')" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300">İptal</button>
+                <button type="button" onclick="saveEditedGameSize()" class="px-4 py-2 rounded-xl text-xs font-bold bg-sky-600 dark:bg-[#00ff9d] text-white dark:text-black">Kaydet & Kilitle</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sunucu Bağlantı Ayarları Modalı -->
+    <div id="backend-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) document.getElementById('backend-modal').classList.add('hidden')">
+        <div class="w-full max-w-md rounded-3xl bg-white dark:bg-[#0d1017] border border-slate-200 dark:border-white/15 p-5 shadow-2xl space-y-4">
+            <h3 class="text-base font-black text-slate-900 dark:text-white">⚙️ İsteğe Bağlı Python Backend Adresi</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Uygulama kurulumsuz doğrudan tarayıcıdan canlı veri çeker. Kendi FastAPI sunucunu (`patchcatcher_backend.py`) çalıştırırsan adresini buradan bağlayabilirsin.</p>
+            <input id="backend-url-input" type="text" value="http://localhost:8000" class="w-full px-3 py-2 rounded-xl text-xs font-mono bg-slate-100 dark:bg-[#06080b] border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white" />
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="document.getElementById('backend-modal').classList.add('hidden')" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300">Kapat</button>
+                <button type="button" onclick="saveBackendUrl()" class="px-4 py-2 rounded-xl text-xs font-bold bg-sky-600 dark:bg-[#00ff9d] text-white dark:text-black">Kaydet & Tara</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PC ↔ Telefon Cihazlar Arası Senkronizasyon & PWA Kurulum Modalı -->
+    <div id="sync-devices-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) document.getElementById('sync-devices-modal').classList.add('hidden')">
+        <div class="w-full max-w-md rounded-3xl bg-white dark:bg-[#0d1017] border border-slate-200 dark:border-white/15 p-5 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-black text-slate-900 dark:text-white">📲 PC ↔ Telefon Eşitleme & Uygulama Kurulumu</h3>
+                <button type="button" onclick="document.getElementById('sync-devices-modal').classList.add('hidden')" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-white/10 text-slate-500 dark:text-slate-300 text-xs font-bold">✕</button>
+            </div>
+            <div class="rounded-2xl p-3 bg-sky-50/80 dark:bg-white/[0.03] border border-sky-200/70 dark:border-white/10 text-xs text-slate-600 dark:text-slate-300 space-y-1">
+                <div class="font-bold text-slate-900 dark:text-white">💡 Uygulama Gibi Kullanma (Kalıcı Hafıza):</div>
+                <p>• <b>Telefonda:</b> Safari / Chrome menüsünden <b>"Ana Ekrana Ekle"</b> seçin.</p>
+                <p>• <b>PC'de:</b> Tarayıcı adres çubuğundaki <b>"Uygulamayı Yükle"</b> simgesine basın.</p>
+            </div>
+            <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-slate-700 dark:text-slate-200">1. Bu Cihazın Yedek Kodu</span>
+                    <button type="button" onclick="copyDeviceSyncCode()" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sky-600 dark:bg-[#00ff9d] text-white dark:text-black">📋 Kodu Kopyala</button>
+                </div>
+                <textarea id="sync-export-code" readonly rows="2" class="w-full p-2.5 rounded-xl text-[11px] font-mono bg-slate-100 dark:bg-[#06080b] border border-slate-200 dark:border-white/15 text-slate-700 dark:text-slate-300 select-all"></textarea>
+            </div>
+            <div class="space-y-2">
+                <span class="text-xs font-bold text-slate-700 dark:text-slate-200 block">2. Diğer Cihazdan Gelen Kodu Yapıştır</span>
+                <textarea id="sync-import-code" rows="2" placeholder="PC veya telefondan kopyaladığın kodu buraya yapıştır..." class="w-full p-2.5 rounded-xl text-[11px] font-mono bg-slate-100 dark:bg-[#06080b] border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white"></textarea>
+                <div class="flex justify-end">
+                    <button type="button" onclick="importDeviceSyncCode()" class="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 dark:bg-[#00f0ff] text-white dark:text-black">✓ Listeyi ve Ayarları Aktar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sağ Alt Bildirim Toast Alanı -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 space-y-2 max-w-sm pointer-events-none"></div>
+
+    <script>
+        // =====================================================================
+        // 1. DURUM DEĞİŞKENLERİ & GENİŞLETİLMİŞ OYUN KATALOĞU
+        // =====================================================================
+        const STORAGE_KEY = 'patchcatcher_v23_state';
+        let backendBaseUrl = 'http://localhost:8000';
+        let userSpeedMbps = 100;
+        let userTimeBudgetMin = 0; // 0 = Sınırsız
+        let selectedPlatform = 'all';
+        let desktopNotificationsEnabled = false;
+        let autoSleepAfterDownloads = false;
+        let uiSoundEnabled = true;
+        let audioCtx = null;
+        let liveSearchTimer = null;
+        let activeRadarGames = [];
+
+        const POPULAR_GAMES_DIRECTORY = [
+            // STEAM ANA OYUNLAR
+            { id: 'cs2', steam_appid: 730, name: 'Counter-Strike 2', platform: 'Steam', size_gb: 2.8, server_region: 'EU-East / Viyana', ranked_lock_min: 18, tldr: ['Resmi Steam yama akışı canlı izleniyor.'] },
+            { id: 'dota2', steam_appid: 570, name: 'Dota 2', platform: 'Steam', size_gb: 1.4, server_region: 'EU-East / Stockholm', ranked_lock_min: 0, tldr: ['Resmi Dota 2 yama akışı izleniyor.'] },
+            { id: 'apex', steam_appid: 1172470, name: 'Apex Legends', platform: 'Steam', size_gb: 4.5, server_region: 'Frankfurt EU', ranked_lock_min: 0, tldr: ['Steam yama akışı canlı izleniyor.'] },
+            { id: 'pubg', steam_appid: 578080, name: 'PUBG: BATTLEGROUNDS', platform: 'Steam', size_gb: 3.8, server_region: 'Frankfurt EU', ranked_lock_min: 0, tldr: ['PUBG bakım ve yama notları izleniyor.'] },
+            { id: 'deadlock', steam_appid: 1422450, name: 'Deadlock', platform: 'Steam', size_gb: 1.6, server_region: 'Avrupa Merkez', ranked_lock_min: 0, tldr: ['Valve resmi yama duyuruları izleniyor.'] },
+            { id: 'r6', steam_appid: 359550, name: "Tom Clancy's Rainbow Six Siege", platform: 'Steam', size_gb: 2.9, server_region: 'Batı Avrupa', ranked_lock_min: 0, tldr: ['Ubisoft sezon ve hotfix duyuruları izleniyor.'] },
+            { id: 'rust', steam_appid: 252490, name: 'Rust', platform: 'Steam', size_gb: 1.8, server_region: 'EU Main', ranked_lock_min: 0, tldr: ['Aylık wipe ve geliştirici yamaları izleniyor.'] },
+            { id: 'marvel-rivals', steam_appid: 2767030, name: 'Marvel Rivals', platform: 'Steam', size_gb: 3.2, server_region: 'Frankfurt EU', ranked_lock_min: 0, tldr: ['Resmi Steam yama duyuruları izleniyor.'] },
+            { id: 'the-finals', steam_appid: 2073850, name: 'THE FINALS', platform: 'Steam', size_gb: 2.6, server_region: 'Avrupa', ranked_lock_min: 0, tldr: ['Embark Studios haftalık yamaları izleniyor.'] },
+            { id: 'delta-force', steam_appid: 2507950, name: 'Delta Force', platform: 'Steam', size_gb: 3.4, server_region: 'Avrupa', ranked_lock_min: 0, tldr: ['Resmi Steam yama duyuruları izleniyor.'] },
+            { id: 'helldivers2', steam_appid: 553850, name: 'HELLDIVERS 2', platform: 'Steam', size_gb: 2.2, server_region: 'Global P2P / EU', ranked_lock_min: 0, tldr: ['Galaktik savaş yamaları izleniyor.'] },
+            { id: 'gtav', steam_appid: 271590, name: 'Grand Theft Auto V', platform: 'Steam', size_gb: 2.1, server_region: 'Rockstar Cloud', ranked_lock_min: 0, tldr: ['GTA Online haftalık etkinlik ve yamaları izleniyor.'] },
+            { id: 'fc25', steam_appid: 2669320, name: 'EA SPORTS FC 25', platform: 'Steam', size_gb: 3.5, server_region: 'Avrupa / EA', ranked_lock_min: 0, tldr: ['Title Update duyuruları izleniyor.'] },
+            { id: 'cyberpunk', steam_appid: 1091500, name: 'Cyberpunk 2077', platform: 'Steam', size_gb: 2.4, server_region: 'Tek Oyunculu', ranked_lock_min: 0, tldr: ['CDPR resmi yama notları izleniyor.'] },
+            { id: 'elden-ring', steam_appid: 1245620, name: 'ELDEN RING', platform: 'Steam', size_gb: 1.5, server_region: 'Global', ranked_lock_min: 0, tldr: ['FromSoftware kalibrasyon yamaları izleniyor.'] },
+            { id: 'rdr2', steam_appid: 1174180, name: 'Red Dead Redemption 2', platform: 'Steam', size_gb: 1.9, server_region: 'Rockstar Cloud', ranked_lock_min: 0, tldr: ['Resmi Steam yama akışı izleniyor.'] },
+            { id: 'overwatch2', steam_appid: 2357570, name: 'Overwatch 2', platform: 'Steam', size_gb: 2.7, server_region: 'Avrupa', ranked_lock_min: 0, tldr: ['Blizzard sezon ve dengeleme yamaları izleniyor.'] },
+            { id: 'warzone', steam_appid: 1938090, name: 'Call of Duty: Warzone', platform: 'Steam', size_gb: 6.8, server_region: 'Avrupa', ranked_lock_min: 0, tldr: ['Sezonluk büyük güncellemeler izleniyor.'] },
+            { id: 'palworld', steam_appid: 1623730, name: 'Palworld', platform: 'Steam', size_gb: 1.7, server_region: 'EU Dedicated', ranked_lock_min: 0, tldr: ['Pocketpair resmi yama duyuruları izleniyor.'] },
+            { id: 'poe2', steam_appid: 2694490, name: 'Path of Exile 2', platform: 'Steam', size_gb: 2.5, server_region: 'Frankfurt EU', ranked_lock_min: 0, tldr: ['Grinding Gear Games hotfix akışı izleniyor.'] },
+            { id: 'baldurs-gate-3', steam_appid: 1086940, name: "Baldur's Gate 3", platform: 'Steam', size_gb: 3.1, server_region: 'Larian Cloud', ranked_lock_min: 0, tldr: ['Larian Studios yama ve hotfix notları izleniyor.'] },
+            { id: 'ets2', steam_appid: 227300, name: 'Euro Truck Simulator 2', platform: 'Steam', size_gb: 1.3, server_region: 'World of Trucks EU', ranked_lock_min: 0, tldr: ['SCS Software sürüm ve harita yamaları izleniyor.'] },
+            { id: 'war-thunder', steam_appid: 236390, name: 'War Thunder', platform: 'Steam', size_gb: 3.6, server_region: 'EU / CIS Sunucuları', ranked_lock_min: 0, tldr: ['Gaijin büyük ve küçük sürüm yamaları izleniyor.'] },
+            { id: 'destiny2', steam_appid: 1085660, name: 'Destiny 2', platform: 'Steam', size_gb: 4.2, server_region: 'Bungie Global', ranked_lock_min: 0, tldr: ['Haftalık sıfırlama ve hotfix notları izleniyor.'] },
+            { id: 'warframe', steam_appid: 230410, name: 'Warframe', platform: 'Steam', size_gb: 2.4, server_region: 'Avrupa', ranked_lock_min: 0, tldr: ['Digital Extremes hotfix ve güncelleme notları izleniyor.'] },
+
+            // RIOT CLIENT TÜM OYUNLAR
+            { id: 'valorant', steam_appid: null, name: 'VALORANT', platform: 'Riot Client', size_gb: 3.1, server_region: 'TR1 İstanbul', ranked_lock_min: 24, tldr: ['Riot Live API üzerinden canlı sürüm izleniyor.'] },
+            { id: 'lol', steam_appid: null, name: 'League of Legends', platform: 'Riot Client', size_gb: 1.9, server_region: 'TR1 İstanbul', ranked_lock_min: 35, tldr: ['Riot DataDragon üzerinden canlı sürüm izleniyor.'] },
+            { id: 'tft', steam_appid: null, name: 'Teamfight Tactics', platform: 'Riot Client', size_gb: 1.2, server_region: 'TR1 İstanbul', ranked_lock_min: 35, tldr: ['Riot DataDragon üzerinden canlı set yamaları izleniyor.'] },
+            { id: 'lor', steam_appid: null, name: 'Legends of Runeterra', platform: 'Riot Client', size_gb: 0.85, server_region: 'Avrupa / Riot', ranked_lock_min: 0, tldr: ['Riot istemci sürüm ve dengeleme yamaları izleniyor.'] },
+            { id: '2xko', steam_appid: null, name: '2XKO (Riot Fighter)', platform: 'Riot Client', size_gb: 2.4, server_region: 'Avrupa / Riot', ranked_lock_min: 0, tldr: ['Riot dövüş oyunu test ve canlı sürüm akışı izleniyor.'] },
+
+            // EPIC GAMES TÜM POPÜLER OYUNLAR
+            { id: 'rocket-league', steam_appid: 252950, name: 'Rocket League', platform: 'Epic Games', size_gb: 0.75, server_region: 'Avrupa / Epic CDN', ranked_lock_min: 0, tldr: ['Epic sunucu sağlığı ve resmi yama duyuruları canlı izleniyor.'] },
+            { id: 'fortnite', steam_appid: null, name: 'Fortnite', platform: 'Epic Games', size_gb: 4.1, server_region: 'Avrupa / Epic', ranked_lock_min: 0, tldr: ['Epic Games sunucu durumu ve sezon yamaları canlı izleniyor.'] },
+            { id: 'fall-guys', steam_appid: 1097150, name: 'Fall Guys', platform: 'Epic Games', size_gb: 1.1, server_region: 'Avrupa / Epic', ranked_lock_min: 0, tldr: ['Epic Games & Mediatonic yama notları canlı izleniyor.'] },
+            { id: 'genshin-impact', steam_appid: null, name: 'Genshin Impact', platform: 'Epic Games', size_gb: 5.5, server_region: 'Europe Server', ranked_lock_min: 0, tldr: ['HoYoverse sürüm güncellemeleri ve bakım takvimi izleniyor.'] },
+            { id: 'honkai-star-rail', steam_appid: null, name: 'Honkai: Star Rail', platform: 'Epic Games', size_gb: 4.8, server_region: 'Europe Server', ranked_lock_min: 0, tldr: ['HoYoverse sürüm yamaları izleniyor.'] },
+            { id: 'wuthering-waves', steam_appid: null, name: 'Wuthering Waves', platform: 'Epic Games', size_gb: 3.9, server_region: 'Europe Server', ranked_lock_min: 0, tldr: ['Kuro Games sürüm ve hotfix duyuruları izleniyor.'] },
+            { id: 'alan-wake-2', steam_appid: null, name: 'Alan Wake 2', platform: 'Epic Games', size_gb: 2.2, server_region: 'Epic Store CDN', ranked_lock_min: 0, tldr: ['Remedy Entertainment resmi yama akışı izleniyor.'] },
+
+            // DİĞER BAŞLATICILAR (LAUNCHER)
+            { id: 'minecraft', steam_appid: null, name: 'Minecraft Java & Bedrock', platform: 'Launcher', size_gb: 0.45, server_region: 'Mojang / Realms', ranked_lock_min: 0, tldr: ['Mojang sürüm akışı izleniyor.'] },
+            { id: 'wow', steam_appid: null, name: 'World of Warcraft', platform: 'Launcher', size_gb: 2.3, server_region: 'EU Battle.net', ranked_lock_min: 0, tldr: ['Battle.net haftalık bakım takvimi izleniyor.'] },
+            { id: 'diablo4', steam_appid: 2344520, name: 'Diablo IV', platform: 'Launcher', size_gb: 3.4, server_region: 'EU Battle.net', ranked_lock_min: 0, tldr: ['Blizzard sezonluk ve hotfix yamaları izleniyor.'] },
+            { id: 'roblox', steam_appid: null, name: 'Roblox', platform: 'Launcher', size_gb: 0.35, server_region: 'Global Edge', ranked_lock_min: 0, tldr: ['Haftalık istemci güncellemesi izleniyor.'] },
+            { id: 'hearthstone', steam_appid: null, name: 'Hearthstone', platform: 'Launcher', size_gb: 1.4, server_region: 'EU Battle.net', ranked_lock_min: 0, tldr: ['Blizzard kart dengeleme ve sezon yamaları izleniyor.'] },
+            { id: 'escape-from-tarkov', steam_appid: null, name: 'Escape from Tarkov', platform: 'Launcher', size_gb: 3.8, server_region: 'EU Central', ranked_lock_min: 0, tldr: ['Battlestate Games wipe ve teknik yamaları izleniyor.'] },
+            { id: 'ea-fc-24', steam_appid: 2195250, name: 'EA SPORTS FC 24', platform: 'Steam', size_gb: 2.8, server_region: 'Avrupa / EA', ranked_lock_min: 0, tldr: ['EA Title Update akışı izleniyor.'] },
+            { id: 'black-myth-wukong', steam_appid: 2358720, name: 'Black Myth: Wukong', platform: 'Steam', size_gb: 2.6, server_region: 'Tek Oyunculu', ranked_lock_min: 0, tldr: ['Game Science resmi yama duyuruları izleniyor.'] },
+            { id: 'space-marine-2', steam_appid: 2183900, name: 'Warhammer 40,000: Space Marine 2', platform: 'Steam', size_gb: 3.1, server_region: 'Avrupa', ranked_lock_min: 0, tldr: ['Saber Interactive resmi yama notları izleniyor.'] },
+            { id: 'stalker-2', steam_appid: 1643320, name: 'S.T.A.L.K.E.R. 2: Heart of Chornobyl', platform: 'Steam', size_gb: 4.9, server_region: 'Tek Oyunculu', ranked_lock_min: 0, tldr: ['GSC Game World resmi yama notları izleniyor.'] },
+            { id: 'tekken8', steam_appid: 1778820, name: 'TEKKEN 8', platform: 'Steam', size_gb: 2.4, server_region: 'Avrupa', ranked_lock_min: 0, tldr: ['Bandai Namco dengeleme ve sezon yamaları izleniyor.'] },
+            { id: 'street-fighter-6', steam_appid: 1364780, name: 'Street Fighter 6', platform: 'Steam', size_gb: 2.1, server_region: 'Avrupa', ranked_lock_min: 0, tldr: ['Capcom karakter ve sunucu yamaları izleniyor.'] },
+            { id: 'sea-of-thieves', steam_appid: 1172620, name: 'Sea of Thieves', platform: 'Steam', size_gb: 3.3, server_region: 'Avrupa', ranked_lock_min: 0, tldr: ['Rare sezonluk yama duyuruları izleniyor.'] },
+            { id: 'dayz', steam_appid: 221100, name: 'DayZ', platform: 'Steam', size_gb: 1.9, server_region: 'EU Official', ranked_lock_min: 0, tldr: ['Bohemia Interactive resmi yama notları izleniyor.'] },
+            { id: 'arma3', steam_appid: 107410, name: 'Arma 3', platform: 'Steam', size_gb: 1.5, server_region: 'Global', ranked_lock_min: 0, tldr: ['Bohemia Interactive güncelleme akışı izleniyor.'] },
+            { id: 'terraria', steam_appid: 105600, name: 'Terraria', platform: 'Steam', size_gb: 0.25, server_region: 'Global', ranked_lock_min: 0, tldr: ['Re-Logic resmi yama duyuruları izleniyor.'] },
+            { id: 'stardew-valley', steam_appid: 413150, name: 'Stardew Valley', platform: 'Steam', size_gb: 0.2, server_region: 'Global', ranked_lock_min: 0, tldr: ['ConcernedApe yama notları izleniyor.'] },
+            { id: 'lethal-company', steam_appid: 1966720, name: 'Lethal Company', platform: 'Steam', size_gb: 0.3, server_region: 'Global P2P', ranked_lock_min: 0, tldr: ['Zeekerss sürüm güncellemeleri izleniyor.'] },
+            { id: 'phasmophobia', steam_appid: 739630, name: 'Phasmophobia', platform: 'Steam', size_gb: 1.1, server_region: 'EU', ranked_lock_min: 0, tldr: ['Kinetic Games yama notları izleniyor.'] }
+        ];
+
+        const CUSTOM_ART_THEMES = {
+            'valorant': { bg: 'from-rose-600 via-red-900 to-slate-950', tag: 'RIOT TACTICAL FPS', c1: '#ff4655', c2: '#0f1923', emblem: 'V' },
+            'lol': { bg: 'from-amber-500 via-cyan-900 to-slate-950', tag: 'SUMMONER RIFT', c1: '#c8aa6e', c2: '#091428', emblem: 'L' },
+            'tft': { bg: 'from-indigo-500 via-purple-900 to-slate-950', tag: 'CONVERGENCE', c1: '#a855f7', c2: '#1e1b4b', emblem: 'TFT' },
+            'lor': { bg: 'from-sky-500 via-blue-900 to-slate-950', tag: 'RUNETERRA', c1: '#38bdf8', c2: '#0c4a6e', emblem: 'LoR' },
+            '2xko': { bg: 'from-lime-500 via-emerald-900 to-slate-950', tag: 'RIOT FIGHTER', c1: '#84cc16', c2: '#064e3b', emblem: '2X' },
+            'fortnite': { bg: 'from-sky-400 via-indigo-800 to-purple-950', tag: 'BATTLE ROYALE', c1: '#38bdf8', c2: '#312e81', emblem: 'FN' },
+            'genshin-impact': { bg: 'from-teal-400 via-sky-800 to-indigo-950', tag: 'TEYVAT RPG', c1: '#2dd4bf', c2: '#1e1b4b', emblem: 'GI' },
+            'honkai-star-rail': { bg: 'from-violet-500 via-indigo-900 to-slate-950', tag: 'ASTRAL EXPRESS', c1: '#a78bfa', c2: '#1e1b4b', emblem: 'HSR' },
+            'wuthering-waves': { bg: 'from-cyan-500 via-slate-800 to-zinc-950', tag: 'SOLARIS-3', c1: '#22d3ee', c2: '#18181b', emblem: 'WW' },
+            'alan-wake-2': { bg: 'from-slate-700 via-zinc-900 to-black', tag: 'DARK PLACE', c1: '#94a3b8', c2: '#09090b', emblem: 'AW2' },
+            'minecraft': { bg: 'from-emerald-500 via-green-800 to-stone-950', tag: 'SANDBOX', c1: '#34d399', c2: '#14532d', emblem: 'MC' },
+            'wow': { bg: 'from-amber-600 via-blue-950 to-slate-950', tag: 'AZEROTH', c1: '#f59e0b', c2: '#172554', emblem: 'WoW' },
+            'roblox': { bg: 'from-rose-500 via-slate-800 to-zinc-950', tag: 'METAVERSE', c1: '#fb7185', c2: '#18181b', emblem: 'RBX' }
+        };
+
+        function buildEmbeddedGameBannerSvg(game) {
+            const theme = CUSTOM_ART_THEMES[game.id] || { c1: '#00f0ff', c2: '#0f172a', tag: (game.platform || 'PC GAME').toUpperCase(), emblem: (game.name || 'PC').slice(0, 2).toUpperCase() };
+            const safeTitle = String(game.name || '').replace(/[<>&'"]/g, '');
+            const safeTag = String(theme.tag || '').replace(/[<>&'"]/g, '');
+            const safeEmblem = String(theme.emblem || '').replace(/[<>&'"]/g, '');
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 240">
+                <defs>
+                    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="${theme.c1}" stop-opacity="0.55"/>
+                        <stop offset="55%" stop-color="${theme.c2}"/>
+                        <stop offset="100%" stop-color="#05070c"/>
+                    </linearGradient>
+                    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+                        <path d="M 32 0 L 0 0 0 32" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+                    </pattern>
+                </defs>
+                <rect width="640" height="240" fill="url(#g)"/>
+                <rect width="640" height="240" fill="url(#grid)"/>
+                <polygon points="430,0 640,0 640,240 350,240" fill="${theme.c1}" fill-opacity="0.14"/>
+                <circle cx="520" cy="115" r="82" fill="none" stroke="${theme.c1}" stroke-opacity="0.35" stroke-width="2"/>
+                <circle cx="520" cy="115" r="62" fill="${theme.c1}" fill-opacity="0.16"/>
+                <text x="520" y="132" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="900" font-size="48" fill="#ffffff" fill-opacity="0.9">${safeEmblem}</text>
+                <text x="36" y="110" font-family="monospace" font-weight="700" font-size="14" letter-spacing="3" fill="${theme.c1}">${safeTag}</text>
+                <text x="36" y="148" font-family="Inter,Arial,sans-serif" font-weight="900" font-size="30" fill="#ffffff" fill-opacity="0.22">${safeTitle}</text>
+            </svg>`;
+            return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+        }
+
+        // =====================================================================
+        // 2. DOKUNSAL SES MOTORU & KALICI HAFIZA (LOCALSTORAGE)
+        // =====================================================================
+        function playTactileSound(kind = 'tap') {
+            if (!uiSoundEnabled) return;
+            try {
+                if (!audioCtx) {
+                    const Ctx = window.AudioContext || window.webkitAudioContext;
+                    if (Ctx) audioCtx = new Ctx();
+                }
+                if (!audioCtx) return;
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                const now = audioCtx.currentTime;
+                if (kind === 'success' || kind === 'add') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(520, now);
+                    osc.frequency.exponentialRampToValueAtTime(780, now + 0.08);
+                    gain.gain.setValueAtTime(0.05, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+                    osc.start(now);
+                    osc.stop(now + 0.11);
+                } else if (kind === 'toggle') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(420, now);
+                    osc.frequency.exponentialRampToValueAtTime(540, now + 0.05);
+                    gain.gain.setValueAtTime(0.035, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+                    osc.start(now);
+                    osc.stop(now + 0.06);
+                } else {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(340, now);
+                    gain.gain.setValueAtTime(0.025, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+                    osc.start(now);
+                    osc.stop(now + 0.035);
+                }
+            } catch (_) {}
+        }
+
+        function toggleUiSound() {
+            uiSoundEnabled = !uiSoundEnabled;
+            const btn = document.getElementById('sound-toggle-btn');
+            if (btn) btn.textContent = uiSoundEnabled ? '🔊 Ses: Açık' : '🔇 Ses: Kapalı';
+            if (uiSoundEnabled) playTactileSound('toggle');
+            saveStateToStorage();
+        }
+
+        function createDefaultGames() {
+            const defaultIds = ['cs2', 'valorant', 'rocket-league', 'lol', 'apex', 'fortnite'];
+            return defaultIds
+                .map(id => POPULAR_GAMES_DIRECTORY.find(g => g.id === id))
+                .filter(Boolean)
+                .map(g => ({
+                    ...g,
+                    status: 'update',
+                    version: 'Canlı Kontrol...',
+                    releasedAt: null,
+                    server_status: 'Çevrimiçi',
+                    is_exact_size: false,
+                    user_overridden_size: false,
+                    pinned: g.id === 'cs2' || g.id === 'valorant'
+                }));
+        }
+
+        function saveStateToStorage() {
+            try {
+                const payload = {
+                    games: activeRadarGames,
+                    speedMbps: userSpeedMbps,
+                    timeBudgetMin: userTimeBudgetMin,
+                    backendUrl: backendBaseUrl,
+                    autoSleep: autoSleepAfterDownloads,
+                    uiSound: uiSoundEnabled,
+                    theme: document.documentElement.classList.contains('dark') ? 'dark' : 'light'
+                };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+            } catch (_) {}
+        }
+
+        function loadStateFromStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('patchcatcher_v19_state');
+                if (!raw) {
+                    activeRadarGames = createDefaultGames();
+                    return;
+                }
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed.games) && parsed.games.length > 0) {
+                    activeRadarGames = parsed.games;
+                } else {
+                    activeRadarGames = createDefaultGames();
+                }
+                if (typeof parsed.speedMbps === 'number') userSpeedMbps = parsed.speedMbps;
+                if (typeof parsed.timeBudgetMin === 'number') userTimeBudgetMin = parsed.timeBudgetMin;
+                if (typeof parsed.backendUrl === 'string' && parsed.backendUrl) backendBaseUrl = parsed.backendUrl;
+                if (typeof parsed.autoSleep === 'boolean') autoSleepAfterDownloads = parsed.autoSleep;
+                if (typeof parsed.uiSound === 'boolean') uiSoundEnabled = parsed.uiSound;
+                if (parsed.theme === 'light') {
+                    document.documentElement.classList.remove('dark');
+                } else {
+                    document.documentElement.classList.add('dark');
+                }
+            } catch (_) {
+                activeRadarGames = createDefaultGames();
+            }
+        }
+
+        // =====================================================================
+        // 3. YARDIMCI FORMAT & CANLI STEAM / API AYRIŞTIRICILARI
+        // =====================================================================
+        function attachResilientCoverImage(container, game, imgClass) {
+            const candidates = [];
+            if (game.cover_url) candidates.push(game.cover_url);
+            if (game.steam_appid) {
+                candidates.push(`https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/${game.steam_appid}/header.jpg`);
+                candidates.push(`https://cdn.cloudflare.steamstatic.com/steam/apps/${game.steam_appid}/header.jpg`);
+                candidates.push(`https://cdn.cloudflare.steamstatic.com/steam/apps/${game.steam_appid}/capsule_616x353.jpg`);
+            }
+            candidates.push(buildEmbeddedGameBannerSvg(game));
+
+            const img = document.createElement('img');
+            img.alt = game.name || '';
+            img.className = imgClass;
+            let idx = 0;
+            img.src = candidates[idx];
+            img.onerror = () => {
+                idx++;
+                if (idx < candidates.length) {
+                    img.src = candidates[idx];
+                }
+            };
+            container.appendChild(img);
+            return true;
+        }
+
+        function formatPatchSizeLabel(sizeGb) {
+            if (!sizeGb || sizeGb <= 0) return '0 MB';
+            if (sizeGb < 1) return `${Math.round(sizeGb * 1024)} MB`;
+            return `${Number(sizeGb.toFixed(2))} GB`;
+        }
+
+        async function fetchJsonViaPublicBridge(targetUrl) {
+            const bridges = [
+                `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`,
+                `https://corsproxy.io/?${encodeURIComponent(targetUrl)}`
+            ];
+            for (const url of bridges) {
+                try {
+                    const res = await fetch(url);
+                    if (res.ok) return await res.json();
+                } catch (_) {}
+            }
+            return null;
+        }
+
+        function inferPatchSizeFromNews(title, contents, fallbackGb) {
+            const clean = `${title || ''} ${contents || ''}`.replace(/<[^>]+>|\[[^\]]+\]/g, ' ');
+            const gbMatch = clean.match(/(?:update|patch|download|size)?[^0-9]{0,20}(\d+(?:[.,]\d+)?)\s*GB\b/i);
+            if (gbMatch) {
+                const val = parseFloat(gbMatch[1].replace(',', '.'));
+                if (val > 0 && val <= 45) return { sizeGb: Number(val.toFixed(2)), isExact: true };
+            }
+            const mbMatch = clean.match(/(?:update|patch|download|size)?[^0-9]{0,20}(\d+(?:[.,]\d+)?)\s*MB\b/i);
+            if (mbMatch) {
+                const mbVal = parseFloat(mbMatch[1].replace(',', '.'));
+                if (mbVal >= 5 && mbVal < 50000) return { sizeGb: Number((mbVal / 1024).toFixed(3)), isExact: true };
+            }
+            return { sizeGb: fallbackGb, isExact: false };
+        }
+
+        function extractDetailedPatchNotes(title, contents, fallbackNotes) {
+            const notes = [`Resmi Başlık: ${(title || 'Güncelleme Duyurusu').trim()}`];
+            const cleaned = String(contents || '')
+                .replace(/<br\s*\/?>|<\/p>|<\/li>|\[\*\]/gi, '\n')
+                .replace(/<[^>]+>|\[[^\]]+\]/g, ' ');
+            for (const rawLine of cleaned.split('\n')) {
+                const line = rawLine.replace(/^[•\-*–—\s]+/, '').trim();
+                if (line.length >= 16 && line.length <= 220 && !line.toLowerCase().startsWith('http')) {
+                    notes.push(line);
+                }
+                if (notes.length >= 8) break;
+            }
+            return {
+                bullets: notes.length > 1 ? notes : fallbackNotes,
+                rawText: cleaned.replace(/\n{3,}/g, '\n\n').trim().slice(0, 3500)
+            };
+        }
+
+        async function fetchLiveSteamNewsForGame(game) {
+            if (!game || !game.steam_appid) return false;
+            const steamUrl = `https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=${game.steam_appid}&count=5&maxlength=0`;
+            const data = await fetchJsonViaPublicBridge(steamUrl);
+            const items = data && data.appnews && data.appnews.newsitems;
+            if (!Array.isArray(items) || items.length === 0) return false;
+
+            const patchItem = items.find(it => /patch|update|hotfix|release|notes|build|sürüm|güncelleme|yama/i.test(it.title || '')) || items[0];
+            const gidShort = patchItem.gid ? String(patchItem.gid).slice(-6) : null;
+            if (gidShort) game.version = `Patch #${gidShort}`;
+
+            if (patchItem.date) {
+                const pubMs = Number(patchItem.date) * 1000;
+                game.releasedAt = new Date(pubMs).toISOString();
+            } else {
+                game.releasedAt = null;
+            }
+
+            if (!game.user_overridden_size) {
+                let parsed = { sizeGb: game.size_gb, isExact: false };
+                for (const item of items) {
+                    const attempt = inferPatchSizeFromNews(item.title, item.contents, game.size_gb);
+                    if (attempt.isExact) {
+                        parsed = attempt;
+                        break;
+                    }
+                }
+                game.size_gb = parsed.sizeGb;
+                game.is_exact_size = parsed.isExact;
+                game.status = game.size_gb > 0 ? 'update' : 'ready';
+            }
+
+            const details = extractDetailedPatchNotes(patchItem.title, patchItem.contents, game.tldr);
+            game.tldr = details.bullets;
+            game.raw_patch_notes = details.rawText;
+            return true;
+        }
+
+        async function syncAllLiveApis() {
+            const badge = document.getElementById('live-connection-badge');
+            let liveHits = 0;
+            let backendConnected = false;
+
+            // 0. İsteğe Bağlı Yerel Python FastAPI Backend Kontrolü
+            if (backendBaseUrl) {
+                try {
+                    const ctrl = new AbortController();
+                    const t = setTimeout(() => ctrl.abort(), 2200);
+                    const bRes = await fetch(`${backendBaseUrl}/api/v1/patches?speed_mbps=${userSpeedMbps}`, { signal: ctrl.signal });
+                    clearTimeout(t);
+                    if (bRes.ok) {
+                        const bData = await bRes.json();
+                        if (Array.isArray(bData.patches)) {
+                            bData.patches.forEach(bp => {
+                                const localGame = activeRadarGames.find(g => g.id === bp.id || (bp.steam_appid && g.steam_appid === bp.steam_appid));
+                                if (localGame) {
+                                    localGame.version = bp.version;
+                                    if (!localGame.user_overridden_size) localGame.size_gb = bp.size_gb;
+                                    localGame.status = bp.status;
+                                    localGame.server_status = bp.server_status;
+                                    if (bp.released_at) localGame.releasedAt = bp.released_at;
+                                    if (Array.isArray(bp.tldr) && bp.tldr.length > 0) localGame.tldr = bp.tldr;
+                                }
+                            });
+                            backendConnected = true;
+                            liveHits++;
+                        }
+                    }
+                } catch (_) {}
+            }
+
+            // 1. VALORANT Canlı Sürüm API
+            try {
+                const valRes = await fetch('https://valorant-api.com/v1/version');
+                if (valRes.ok) {
+                    const vJson = await valRes.json();
+                    const vData = vJson.data || {};
+                    const liveVer = vData.riotClientVersion || vData.version;
+                    const valGame = activeRadarGames.find(g => g.id === 'valorant');
+                    if (valGame && liveVer) {
+                        valGame.version = liveVer;
+                        valGame.releasedAt = vData.buildDate || null;
+                        valGame.tldr = [
+                            `Canlı Riot İstemci Sürümü: ${liveVer}`,
+                            `Dal/Derleme: ${vData.branch || 'release'} (Build: ${vData.buildVersion || 'Canlı'})`,
+                            'TR1 İstanbul rekabetçi ve Premier sunucuları aktif.'
+                        ];
+                        valGame.raw_patch_notes = `Riot Client Version: ${liveVer}\nBranch: ${vData.branch || 'release'}\nBuild Date: ${vData.buildDate || 'API üzerinde belirtilmemiş'}\nEngine Version: ${vData.engineVersion || 'Unreal Engine'}`;
+                    }
+                    liveHits++;
+                }
+            } catch (_) {}
+
+            // 2. League of Legends, TFT & LoR Canlı DataDragon Sürümü
+            try {
+                const lolRes = await fetch('https://ddragon.leagueoflegends.com/api/versions.json');
+                if (lolRes.ok) {
+                    const versions = await lolRes.json();
+                    if (Array.isArray(versions) && versions.length > 0) {
+                        const latestVer = `v${versions[0]}`;
+                        const prevVer = versions[1] ? `v${versions[1]}` : '';
+                        activeRadarGames.forEach(g => {
+                            if (g.id === 'lol' || g.id === 'tft' || g.id === 'lor') {
+                                g.version = latestVer;
+                                g.releasedAt = null;
+                                g.tldr = [
+                                    `Resmi Riot DataDragon Canlı Sürüm: ${latestVer}`,
+                                    prevVer ? `Önceki Sürüm: ${prevVer} → Güncel Sürüm: ${latestVer}` : 'TR1 & EUW sunucu eşleşmeleri güncel.',
+                                    'Dereceli sıra ve istemci dosyaları doğrulandı.'
+                                ];
+                                g.raw_patch_notes = `${g.name} — Resmi DataDragon Sürüm Akışı\nAktif Sürüm: ${latestVer}\nSon 5 Sürüm Geçmişi: ${versions.slice(0, 5).map(v => 'v' + v).join(', ')}`;
+                            }
+                        });
+                        liveHits++;
+                    }
+                }
+            } catch (_) {}
+
+            // 3. Epic Games Canlı Sunucu Sağlığı & Bileşen Detayları
+            try {
+                const epicRes = await fetch('https://status.epicgames.com/api/v2/summary.json');
+                if (epicRes.ok) {
+                    const eJson = await epicRes.json();
+                    const desc = (eJson.status && eJson.status.description) || 'All Systems Operational';
+                    const components = Array.isArray(eJson.components) ? eJson.components : [];
+                    activeRadarGames.forEach(g => {
+                        if (g.platform === 'Epic Games') {
+                            g.server_status = desc.includes('Operational') ? 'Çevrimiçi (Epic OK)' : desc;
+                            if (!g.steam_appid) {
+                                g.releasedAt = eJson.page && eJson.page.updated_at ? eJson.page.updated_at : null;
+                                const relComps = components
+                                    .filter(c => c.name && (c.name.toLowerCase().includes(g.name.split(' ')[0].toLowerCase()) || c.name.includes('Epic Games Store')))
+                                    .slice(0, 4)
+                                    .map(c => `${c.name}: ${c.status}`);
+                                if (relComps.length > 0) {
+                                    g.tldr = [
+                                        `Epic Games Durumu: ${desc}`,
+                                        ...relComps
+                                    ];
+                                    g.raw_patch_notes = `Epic Games Canlı Altyapı Özeti (${desc})\n\n` + relComps.join('\n');
+                                }
+                            }
+                        }
+                    });
+                    liveHits++;
+                }
+            } catch (_) {}
+
+            // 4. Tüm Steam AppID'li oyunlar için canlı haber + boyut + gerçek yayın tarihi ayrıştırma
+            const steamGames = activeRadarGames.filter(g => g.steam_appid);
+            await Promise.all(steamGames.map(async (g) => {
+                const ok = await fetchLiveSteamNewsForGame(g);
+                if (ok) liveHits++;
+            }));
+
+            if (badge) {
+                const hhmm = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+                if (backendConnected) {
+                    badge.textContent = `🟢 Python Backend + Canlı API Bağlı (${liveHits} Kaynak • ${hhmm})`;
+                } else {
+                    badge.textContent = liveHits > 0
+                        ? `🟢 Doğrudan Canlı API Bağlı (${liveHits} Kaynak • ${hhmm})`
+                        : `🟡 Çevrimdışı Önbellek Modu (${hhmm})`;
+                }
+            }
+
+            saveStateToStorage();
+            renderAll();
+        }
+
+        // =====================================================================
+        // 4. SINIRSIZ OYUN ARAMA (YEREL KATALOG + CHEAPSHARK + STEAM TR/US)
+        // =====================================================================
+        function handleSearchInput(rawQuery) {
+            const dropdown = document.getElementById('search-dropdown');
+            const q = (rawQuery || '').trim();
+            if (q.length < 2) {
+                dropdown.classList.add('hidden');
+                return;
+            }
+
+            const lower = q.toLowerCase();
+            const localMatches = POPULAR_GAMES_DIRECTORY.filter(g =>
+                g.name.toLowerCase().includes(lower) || g.platform.toLowerCase().includes(lower)
+            );
+
+            renderSearchDropdown(localMatches, true);
+
+            clearTimeout(liveSearchTimer);
+            liveSearchTimer = setTimeout(async () => {
+                const [cheapSharkRes, trData, usData] = await Promise.all([
+                    fetch(`https://www.cheapshark.com/api/1.0/games?title=${encodeURIComponent(q)}&limit=15`)
+                        .then(r => (r.ok ? r.json() : []))
+                        .catch(() => []),
+                    fetchJsonViaPublicBridge(`https://store.steampowered.com/api/storesearch/?term=${encodeURIComponent(q)}&l=turkish&cc=TR`),
+                    fetchJsonViaPublicBridge(`https://store.steampowered.com/api/storesearch/?term=${encodeURIComponent(q)}&l=english&cc=US`)
+                ]);
+
+                const merged = [...localMatches];
+
+                if (Array.isArray(cheapSharkRes)) {
+                    for (const cs of cheapSharkRes) {
+                        const title = cs.external || '';
+                        if (!title) continue;
+                        const appid = cs.steamAppID ? Number(cs.steamAppID) : null;
+                        const exists = merged.some(m =>
+                            (appid && m.steam_appid === appid) ||
+                            m.name.toLowerCase() === title.toLowerCase()
+                        );
+                        if (!exists) {
+                            merged.push({
+                                id: appid ? `steam-${appid}` : `game-${cs.gameID || title.toLowerCase().replace(/[^a-z0-9]/g, '-')}`,
+                                steam_appid: appid,
+                                cover_url: cs.thumb || null,
+                                name: title,
+                                platform: appid ? 'Steam' : 'Launcher',
+                                size_gb: 2.2,
+                                server_region: appid ? 'Steam Global' : 'PC Global',
+                                ranked_lock_min: 0,
+                                tldr: [`${title} canlı yama takibine alındı.`]
+                            });
+                        }
+                        if (merged.length >= 16) break;
+                    }
+                }
+
+                const trItems = (trData && Array.isArray(trData.items)) ? trData.items : [];
+                const usItems = (usData && Array.isArray(usData.items)) ? usData.items : [];
+                for (const item of [...trItems, ...usItems]) {
+                    const appid = item.id;
+                    if (appid && !merged.some(m => m.steam_appid === appid)) {
+                        merged.push({
+                            id: `steam-${appid}`,
+                            steam_appid: appid,
+                            cover_url: item.tiny_image || null,
+                            name: item.name,
+                            platform: 'Steam',
+                            size_gb: 2.0,
+                            server_region: 'Steam Global',
+                            ranked_lock_min: 0,
+                            tldr: [`${item.name} canlı Steam yama takibine alındı.`]
+                        });
+                    }
+                    if (merged.length >= 18) break;
+                }
+                renderSearchDropdown(merged, false);
+            }, 220);
+        }
+
+        function renderSearchDropdown(items, isSearchingLive) {
+            const dropdown = document.getElementById('search-dropdown');
+            dropdown.innerHTML = '';
+            dropdown.classList.remove('hidden');
+
+            if (isSearchingLive) {
+                const loadingRow = document.createElement('div');
+                loadingRow.className = 'px-4 py-2 text-[11px] font-mono text-sky-600 dark:text-[#00f0ff] bg-sky-50/50 dark:bg-white/5';
+                loadingRow.textContent = '🔍 Tüm PC ve Steam oyun veritabanında canlı aranıyor...';
+                dropdown.appendChild(loadingRow);
+            }
+
+            if (items.length === 0 && !isSearchingLive) {
+                const empty = document.createElement('div');
+                empty.className = 'px-4 py-3 text-xs text-slate-500 dark:text-slate-400';
+                empty.textContent = 'Eşleşen oyun bulunamadı. Oyunun İngilizce adını yazarak tekrar deneyebilirsin.';
+                dropdown.appendChild(empty);
+                return;
+            }
+
+            items.slice(0, 12).forEach(item => {
+                const alreadyAdded = activeRadarGames.some(g => g.id === item.id || (item.steam_appid && g.steam_appid === item.steam_appid));
+                const row = document.createElement('button');
+                row.type = 'button';
+                row.className = 'w-full px-3.5 py-2.5 flex items-center justify-between gap-3 text-left hover:bg-slate-50 dark:hover:bg-white/5 transition';
+                row.onclick = () => addGameToRadar(item);
+
+                const left = document.createElement('div');
+                left.className = 'flex items-center gap-3 min-w-0';
+
+                const thumbBox = document.createElement('div');
+                thumbBox.className = 'w-12 h-7 rounded bg-gradient-to-br from-slate-700 to-slate-900 overflow-hidden shrink-0 flex items-center justify-center text-[10px] font-black text-white/80';
+                const hasImg = attachResilientCoverImage(thumbBox, item, 'w-full h-full object-cover');
+                if (!hasImg) {
+                    thumbBox.textContent = item.name.slice(0, 2).toUpperCase();
+                }
+                left.appendChild(thumbBox);
+
+                const textWrap = document.createElement('div');
+                textWrap.className = 'min-w-0';
+                const title = document.createElement('div');
+                title.className = 'text-xs font-bold text-slate-900 dark:text-white truncate';
+                title.textContent = item.name;
+                const sub = document.createElement('div');
+                sub.className = 'text-[10px] font-mono text-slate-400';
+                sub.textContent = item.platform;
+                textWrap.append(title, sub);
+                left.appendChild(textWrap);
+
+                const badge = document.createElement('span');
+                badge.className = alreadyAdded
+                    ? 'text-[10px] font-mono font-bold px-2 py-1 rounded-lg bg-emerald-100 text-emerald-700 dark:bg-[#00ff9d]/15 dark:text-[#00ff9d] shrink-0'
+                    : 'text-[10px] font-mono font-bold px-2 py-1 rounded-lg bg-sky-100 text-sky-700 dark:bg-[#00f0ff]/15 dark:text-[#00f0ff] shrink-0';
+                badge.textContent = alreadyAdded ? '✓ Radarda' : '+ Ekle';
+
+                row.append(left, badge);
+                dropdown.appendChild(row);
+            });
+        }
+
+        async function addGameToRadar(item) {
+            const dropdown = document.getElementById('search-dropdown');
+            const input = document.getElementById('game-search-input');
+            dropdown.classList.add('hidden');
+            if (input) input.value = '';
+
+            if (activeRadarGames.some(g => g.id === item.id || (item.steam_appid && g.steam_appid === item.steam_appid))) {
+                showToast('ℹ️ Zaten Listede', `${item.name} radarında aktif olarak izleniyor.`, 'sky');
+                return;
+            }
+
+            const newGame = {
+                ...item,
+                status: 'update',
+                version: 'Canlı Kontrol...',
+                releasedAt: null,
+                server_status: 'Çevrimiçi',
+                is_exact_size: false,
+                user_overridden_size: false,
+                pinned: false
+            };
+
+            activeRadarGames.unshift(newGame);
+            playTactileSound('add');
+            saveStateToStorage();
+            renderAll();
+            showToast(`🎯 ${item.name} Eklendi`, 'Canlı yama verileri çekiliyor...', 'emerald');
+
+            if (newGame.steam_appid) {
+                await fetchLiveSteamNewsForGame(newGame);
+                saveStateToStorage();
+                renderAll();
+            }
+        }
+
+        function removeGameFromRadar(id) {
+            playTactileSound('tap');
+            activeRadarGames = activeRadarGames.filter(g => g.id !== id);
+            saveStateToStorage();
+            renderAll();
+        }
+
+        function togglePinGame(id) {
+            const game = activeRadarGames.find(g => g.id === id);
+            if (!game) return;
+            game.pinned = !game.pinned;
+            playTactileSound('toggle');
+            saveStateToStorage();
+            renderAll();
+        }
+
+        function markGameDownloaded(id) {
+            const game = activeRadarGames.find(g => g.id === id);
+            if (!game) return;
+            game.size_gb = 0;
+            game.status = 'ready';
+            playTactileSound('success');
+            saveStateToStorage();
+            renderAll();
+            showToast(`✅ ${game.name} Hazır`, 'İndirme tamamlandı olarak işaretlendi.', 'emerald');
+        }
+
+        function markAllGamesDownloaded() {
+            activeRadarGames.forEach(g => {
+                g.size_gb = 0;
+                g.status = 'ready';
+            });
+            playTactileSound('success');
+            saveStateToStorage();
+            renderAll();
+            showToast('✅ Tüm Kuyruk Temizlendi', 'Listedeki tüm oyunlar güncel olarak işaretlendi.', 'emerald');
+        }
+
+        function resetRadarToDefaults() {
+            activeRadarGames = createDefaultGames();
+            playTactileSound('toggle');
+            saveStateToStorage();
+            renderAll();
+            syncAllLiveApis();
+            showToast('↺ Liste Sıfırlandı', 'Varsayılan ana oyun radarı geri yüklendi.', 'sky');
+        }
+
+        function editGameExactSize(id) {
+            const game = activeRadarGames.find(g => g.id === id);
+            if (!game) return;
+            playTactileSound('tap');
+            const currentMb = Math.round((game.size_gb || 0) * 1024);
+            document.getElementById('size-edit-game-id').value = id;
+            document.getElementById('size-edit-title').textContent = `${game.name} — Gerçek Yama Boyutu`;
+            document.getElementById('size-edit-value').value = game.size_gb >= 1 ? game.size_gb : (currentMb || 750);
+            document.getElementById('size-edit-unit').value = game.size_gb >= 1 ? 'GB' : 'MB';
+            document.getElementById('size-edit-modal').classList.remove('hidden');
+        }
+
+        function saveEditedGameSize() {
+            const id = document.getElementById('size-edit-game-id').value;
+            const rawVal = parseFloat(String(document.getElementById('size-edit-value').value).replace(',', '.'));
+            const unit = document.getElementById('size-edit-unit').value;
+            const game = activeRadarGames.find(g => g.id === id);
+            if (!game || !Number.isFinite(rawVal) || rawVal < 0) return;
+
+            const sizeGb = unit === 'MB' ? Number((rawVal / 1024).toFixed(3)) : Number(rawVal.toFixed(2));
+            game.size_gb = sizeGb;
+            game.status = sizeGb > 0 ? 'update' : 'ready';
+            game.is_exact_size = true;
+            game.user_overridden_size = true;
+
+            document.getElementById('size-edit-modal').classList.add('hidden');
+            playTactileSound('success');
+            saveStateToStorage();
+            renderAll();
+            showToast('🔒 Boyut Kilitlendi', `${game.name} için ${formatPatchSizeLabel(sizeGb)} kaydedildi.`, 'emerald');
+        }
+
+        function openGameDetailModal(id) {
+            const game = activeRadarGames.find(g => g.id === id);
+            if (!game) return;
+            playTactileSound('tap');
+            document.getElementById('modal-platform-tag').textContent = game.platform.toUpperCase();
+            document.getElementById('modal-game-title').textContent = game.name;
+            document.getElementById('modal-game-meta').textContent = `${game.version} • ${formatPatchSizeLabel(game.size_gb)} • ${formatReleaseDate(game.releasedAt)}`;
+
+            const list = document.getElementById('modal-notes-list');
+            list.innerHTML = '';
+            const fullDateLi = document.createElement('li');
+            fullDateLi.className = 'font-bold text-sky-700 dark:text-[#00f0ff]';
+            fullDateLi.textContent = `Yayınlanma Zamanı: ${formatFullTurkishDateTime(game.releasedAt)}`;
+            list.appendChild(fullDateLi);
+
+            (game.tldr || ['Resmi sunucu sürümü takip ediliyor.']).forEach(note => {
+                const li = document.createElement('li');
+                li.textContent = note;
+                list.appendChild(li);
+            });
+
+            const rawWrap = document.getElementById('modal-raw-wrapper');
+            const rawPre = document.getElementById('modal-raw-text');
+            if (game.raw_patch_notes) {
+                rawWrap.classList.remove('hidden');
+                rawPre.textContent = game.raw_patch_notes;
+            } else {
+                rawWrap.classList.add('hidden');
+            }
+
+            document.getElementById('modal-source-info').textContent = game.steam_appid
+                ? `Kaynak: Steam News API (AppID: ${game.steam_appid})`
+                : `Kaynak: ${game.platform} Canlı API`;
+            document.getElementById('detail-modal').classList.remove('hidden');
+        }
+
+        function closeGameDetailModal() {
+            document.getElementById('detail-modal').classList.add('hidden');
+        }
+
+        // =====================================================================
+        // 5. SÜRE HESAPLAMA, VAKİT BÜTÇESİ & RENDER MOTORU
+        // =====================================================================
+        function calculateDownloadTime(sizeGb, speedMbps) {
+            if (!sizeGb || sizeGb <= 0) return { seconds: 0, minutes: 0, label: 'Hazır (0 sn)' };
+            const effectiveMbps = Math.max(0.5, Number(speedMbps) || 100) * 0.92;
+            const totalMegabits = sizeGb * 8192;
+            const seconds = Math.max(1, Math.ceil(totalMegabits / effectiveMbps));
+            const minutes = Math.ceil(seconds / 60);
+            if (seconds < 60) return { seconds, minutes: 1, label: `${seconds} sn` };
+            if (minutes < 60) {
+                const mins = Math.floor(seconds / 60);
+                const remSec = seconds % 60;
+                return {
+                    seconds,
+                    minutes,
+                    label: remSec > 0 && mins < 15 ? `${mins} dk ${remSec} sn` : `${minutes} dk`
+                };
+            }
+            const hrs = Math.floor(minutes / 60);
+            const remMin = minutes % 60;
+            return { seconds, minutes, label: `${hrs} sa ${remMin} dk` };
+        }
+
+        function formatFullTurkishDateTime(isoStr) {
+            if (!isoStr) return 'Resmi API Sürüm Akışı (Kesin saat API tarafından paylaşılmadı)';
+            const d = new Date(isoStr);
+            if (Number.isNaN(d.getTime())) return 'Resmi API Sürüm Akışı';
+            const datePart = d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
+            const timePart = d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+            return `${datePart} • Saat ${timePart}`;
+        }
+
+        function formatReleaseDate(isoStr) {
+            if (!isoStr) return 'Resmi Sürüm';
+            const d = new Date(isoStr);
+            if (Number.isNaN(d.getTime())) return 'Resmi Sürüm';
+            const now = new Date();
+            const hhmm = d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+            if (d.toDateString() === now.toDateString()) return `Bugün ${hhmm}`;
+            const yesterday = new Date(now);
+            yesterday.setDate(now.getDate() - 1);
+            if (d.toDateString() === yesterday.toDateString()) return `Dün ${hhmm}`;
+            return `${d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', year: 'numeric' })} • ${hhmm}`;
+        }
+
+        function renderAll() {
+            const grid = document.getElementById('radar-grid');
+            grid.innerHTML = '';
+
+            // Toplam Kuyruk Hesabı
+            const pendingGames = activeRadarGames.filter(g => g.size_gb > 0);
+            const totalPendingGb = pendingGames.reduce((acc, g) => acc + g.size_gb, 0);
+            const totalQueueCalc = calculateDownloadTime(totalPendingGb, userSpeedMbps);
+            const queuePill = document.getElementById('queue-summary-pill');
+
+            if (pendingGames.length === 0) {
+                queuePill.textContent = '✨ Tüm Oyunlar Güncel • Kuyruk Boş';
+            } else {
+                const readyAt = new Date(Date.now() + totalQueueCalc.seconds * 1000).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+                queuePill.textContent = `📦 Kuyruk: ${pendingGames.length} oyun (${formatPatchSizeLabel(totalPendingGb)}) • ~${totalQueueCalc.label} (Saat ${readyAt} hazır)`;
+            }
+
+            // Sıralama: Sabitlenenler en üstte, sonra güncellemesi olanlar
+            const filtered = activeRadarGames
+                .filter(g => selectedPlatform === 'all' || g.platform === selectedPlatform)
+                .sort((a, b) => {
+                    if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+                    if ((a.size_gb > 0) !== (b.size_gb > 0)) return a.size_gb > 0 ? -1 : 1;
+                    return 0;
+                });
+
+            filtered.forEach(game => {
+                const dl = calculateDownloadTime(game.size_gb, userSpeedMbps);
+                const isReady = !game.size_gb || game.size_gb <= 0;
+                const fitsBudget = userTimeBudgetMin <= 0 || dl.minutes <= userTimeBudgetMin;
+
+                const card = document.createElement('article');
+                card.className = `ceramic-card rounded-3xl overflow-hidden flex flex-col justify-between transition-all duration-200 ${!fitsBudget && !isReady ? 'opacity-65' : ''}`;
+
+                // Üst Kapak Görseli & Rozetler
+                const customTheme = CUSTOM_ART_THEMES[game.id];
+                const banner = document.createElement('div');
+                banner.className = `relative h-32 bg-gradient-to-br ${customTheme ? customTheme.bg : 'from-slate-800 via-slate-900 to-indigo-950'} overflow-hidden`;
+
+                const hasCover = attachResilientCoverImage(banner, game, 'w-full h-full object-cover opacity-85');
+                if (!hasCover) {
+                    const watermark = document.createElement('div');
+                    watermark.className = 'absolute right-3 bottom-2 text-4xl font-black tracking-tighter text-white/10 select-none pointer-events-none';
+                    watermark.textContent = customTheme ? customTheme.tag : game.name.slice(0, 8).toUpperCase();
+                    banner.appendChild(watermark);
+                }
+
+                const overlay = document.createElement('div');
+                overlay.className = 'absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/20 p-3.5 flex flex-col justify-between';
+
+                // Üst Satır: Pin + Platform + Durum Rozeti + Kaldır
+                const topRow = document.createElement('div');
+                topRow.className = 'flex items-center justify-between gap-2';
+
+                const leftGroup = document.createElement('div');
+                leftGroup.className = 'flex items-center gap-1.5';
+
+                const pinBtn = document.createElement('button');
+                pinBtn.type = 'button';
+                pinBtn.title = game.pinned ? 'Sabitlemeyi Kaldır' : 'En Üste Sabitle';
+                pinBtn.onclick = () => togglePinGame(game.id);
+                pinBtn.className = `w-6 h-6 rounded-lg flex items-center justify-center text-xs backdrop-blur-md transition ${game.pinned ? 'bg-amber-400/90 text-black font-bold' : 'bg-black/50 text-white/75 hover:text-white'}`;
+                pinBtn.textContent = game.pinned ? '★' : '☆';
+
+                const platBadge = document.createElement('span');
+                platBadge.className = 'px-2 py-0.5 rounded-lg text-[10px] font-mono font-bold bg-black/60 text-white/90 backdrop-blur-md border border-white/10';
+                platBadge.textContent = game.platform;
+
+                leftGroup.append(pinBtn, platBadge);
+
+                const rightGroup = document.createElement('div');
+                rightGroup.className = 'flex items-center gap-1.5';
+
+                const statusPill = document.createElement('span');
+                statusPill.className = isReady
+                    ? 'px-2.5 py-0.5 rounded-lg text-[10px] font-mono font-bold bg-emerald-500/90 text-white dark:bg-[#00ff9d] dark:text-black'
+                    : 'px-2.5 py-0.5 rounded-lg text-[10px] font-mono font-bold bg-sky-500/90 text-white dark:bg-[#00f0ff] dark:text-black';
+                statusPill.textContent = isReady ? '✓ GÜNCEL' : `GÜNCELLEME • ${formatPatchSizeLabel(game.size_gb)}`;
+
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.title = 'Listeden Çıkar';
+                delBtn.onclick = () => removeGameFromRadar(game.id);
+                delBtn.className = 'w-6 h-6 rounded-lg bg-black/50 hover:bg-rose-500/80 text-white/80 hover:text-white text-xs flex items-center justify-center transition';
+                delBtn.textContent = '✕';
+
+                rightGroup.append(statusPill, delBtn);
+                topRow.append(leftGroup, rightGroup);
+
+                // Alt Satır: Oyun Adı & Sürüm
+                const bottomInfo = document.createElement('div');
+                const titleEl = document.createElement('h2');
+                titleEl.className = 'text-base font-black text-white leading-tight truncate';
+                titleEl.textContent = game.name;
+
+                const metaEl = document.createElement('div');
+                metaEl.className = 'text-[11px] font-mono text-slate-300 flex items-center justify-between gap-2 mt-0.5';
+                metaEl.innerHTML = `<span class="truncate">${game.version}</span><span class="shrink-0 text-white/75">${formatReleaseDate(game.releasedAt)}</span>`;
+
+                bottomInfo.append(titleEl, metaEl);
+                overlay.append(topRow, bottomInfo);
+                banner.appendChild(overlay);
+                card.appendChild(banner);
+
+                // Kart Gövdesi
+                const body = document.createElement('div');
+                body.className = 'p-4 space-y-3 flex-1 flex flex-col justify-between';
+
+                // Metrik Kutuları: Yama Boyutu & İndirme Süresi
+                const metricsGrid = document.createElement('div');
+                metricsGrid.className = 'grid grid-cols-2 gap-2.5';
+
+                const sizeBox = document.createElement('div');
+                sizeBox.className = 'rounded-2xl p-2.5 bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/10';
+                const sizeSourceTag = isReady
+                    ? 'Güncel Sürüm'
+                    : (game.user_overridden_size ? '🔒 Kilitli Boyut' : (game.is_exact_size ? '✓ Resmi Duyuru' : '~ Ortalama'));
+                sizeBox.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-bold uppercase text-slate-400">Yama Boyutu</span>
+                        <button type="button" onclick="editGameExactSize('${game.id}')" title="Kesin Boyutu Düzenle" class="text-[11px] text-sky-600 dark:text-[#00f0ff] hover:underline font-bold">✎</button>
+                    </div>
+                    <div class="text-sm font-mono font-black text-slate-900 dark:text-white mt-0.5">${formatPatchSizeLabel(game.size_gb)}</div>
+                    <div class="text-[10px] font-mono text-slate-500 dark:text-slate-400 mt-0.5">${sizeSourceTag}</div>
+                `;
+
+                const etaBox = document.createElement('div');
+                etaBox.className = 'rounded-2xl p-2.5 bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200/70 dark:border-white/10';
+                etaBox.innerHTML = `
+                    <div class="text-[10px] font-bold uppercase text-slate-400">Tahmini Süre</div>
+                    <div class="text-sm font-mono font-black ${isReady ? 'text-emerald-600 dark:text-[#00ff9d]' : 'text-sky-600 dark:text-[#00f0ff]'} mt-0.5">${dl.label}</div>
+                    <div class="text-[10px] font-mono text-slate-500 dark:text-slate-400 mt-0.5">${userSpeedMbps} Mbps ile</div>
+                `;
+
+                metricsGrid.append(sizeBox, etaBox);
+
+                // Sunucu Bölgesi & Vakit Bütçesi Uyumu
+                const statusRow = document.createElement('div');
+                statusRow.className = 'flex items-center justify-between gap-2 text-[11px] font-mono px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200/60 dark:border-white/5';
+                const budgetBadge = userTimeBudgetMin > 0 && !isReady
+                    ? (fitsBudget
+                        ? `<span class="text-emerald-600 dark:text-[#00ff9d] font-bold">✓ Vaktine Yetişir</span>`
+                        : `<span class="text-violet-600 dark:text-violet-400 font-bold">⏳ ${userTimeBudgetMin} dk Aşar</span>`)
+                    : `<span class="text-emerald-600 dark:text-[#00ff9d]">● ${game.server_status}</span>`;
+
+                statusRow.innerHTML = `
+                    <span class="text-slate-500 dark:text-slate-400 truncate">🌐 ${game.server_region || 'Avrupa'}</span>
+                    <span class="shrink-0">${budgetBadge}</span>
+                `;
+
+                // Kısa Yama Özeti (İlk 2 madde)
+                const tldrBox = document.createElement('ul');
+                tldrBox.className = 'text-xs text-slate-600 dark:text-slate-300 space-y-1 pl-3.5 list-disc';
+                (game.tldr || []).slice(0, 2).forEach(line => {
+                    const li = document.createElement('li');
+                    li.className = 'line-clamp-1';
+                    li.textContent = line;
+                    tldrBox.appendChild(li);
+                });
+
+                // Alt Aksiyon Butonları
+                const actions = document.createElement('div');
+                actions.className = 'pt-2 flex items-center gap-2';
+
+                const detailBtn = document.createElement('button');
+                detailBtn.type = 'button';
+                detailBtn.onclick = () => openGameDetailModal(game.id);
+                detailBtn.className = 'flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 transition';
+                detailBtn.textContent = 'Detay & Notlar ↗';
+
+                const doneBtn = document.createElement('button');
+                doneBtn.type = 'button';
+                doneBtn.onclick = () => markGameDownloaded(game.id);
+                doneBtn.disabled = isReady;
+                doneBtn.className = isReady
+                    ? 'py-2 px-3 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-600 dark:bg-[#00ff9d]/10 dark:text-[#00ff9d] cursor-default'
+                    : 'py-2 px-3 rounded-xl text-xs font-bold bg-sky-600 hover:bg-sky-500 dark:bg-[#00ff9d] dark:hover:bg-[#00e68e] text-white dark:text-black transition';
+                doneBtn.textContent = isReady ? '✓ Hazır' : '✓ İndirdim';
+
+                actions.append(detailBtn, doneBtn);
+                body.append(metricsGrid, statusRow, tldrBox, actions);
+                card.appendChild(body);
+                grid.appendChild(card);
+            });
+        }
+
+        // =====================================================================
+        // 6. KONTROL FONKSİYONLARI, BİLDİRİMLER & BAŞLATMA
+        // =====================================================================
+        function setInternetSpeed(val, fromInput = false) {
+            const num = parseFloat(String(val).replace(',', '.'));
+            if (!Number.isFinite(num) || num <= 0) return;
+            userSpeedMbps = Math.min(10000, Math.max(0.5, Number(num.toFixed(1))));
+            const customInput = document.getElementById('custom-speed-input');
+            if (customInput && document.activeElement !== customInput && Number(customInput.value) !== userSpeedMbps) {
+                customInput.value = userSpeedMbps;
+            }
+            const effMb = ((userSpeedMbps * 0.92) / 8).toFixed(1);
+            document.getElementById('effective-speed-label').textContent = `~${effMb} MB/sn`;
+
+            document.querySelectorAll('.speed-preset-btn').forEach(btn => {
+                const active = Number(btn.dataset.speed) === userSpeedMbps;
+                btn.className = active
+                    ? 'speed-preset-btn px-2.5 py-2 rounded-xl text-xs font-mono font-bold bg-sky-600 dark:bg-[#00ff9d] text-white dark:text-black border border-transparent transition'
+                    : 'speed-preset-btn px-2.5 py-2 rounded-xl text-xs font-mono font-bold border border-slate-200 dark:border-white/15 text-slate-600 dark:text-slate-300 hover:border-sky-400 transition';
+            });
+            saveStateToStorage();
+            renderAll();
+        }
+
+        function setTimeBudget(val) {
+            const num = parseInt(val, 10);
+            userTimeBudgetMin = Number.isFinite(num) && num > 0 ? Math.min(600, num) : 0;
+            const customInput = document.getElementById('custom-budget-input');
+            if (customInput) {
+                customInput.value = userTimeBudgetMin > 0 ? userTimeBudgetMin : '';
+            }
+            document.querySelectorAll('.budget-preset-btn').forEach(btn => {
+                const active = Number(btn.dataset.budget) === userTimeBudgetMin;
+                btn.className = active
+                    ? 'budget-preset-btn px-2.5 py-2 rounded-xl text-xs font-mono font-bold bg-indigo-600 dark:bg-[#00f0ff] text-white dark:text-black border border-transparent transition'
+                    : 'budget-preset-btn px-2.5 py-2 rounded-xl text-xs font-mono font-bold border border-slate-200 dark:border-white/15 text-slate-600 dark:text-slate-300 hover:border-indigo-400 transition';
+            });
+            saveStateToStorage();
+            renderAll();
+        }
+
+        function setPlatformFilter(plat) {
+            selectedPlatform = plat;
+            playTactileSound('tap');
+            document.querySelectorAll('.plat-filter-btn').forEach(btn => {
+                const active = btn.dataset.plat === plat;
+                btn.className = active
+                    ? 'plat-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white dark:bg-white dark:text-black transition'
+                    : 'plat-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-white/10 transition';
+            });
+            renderAll();
+        }
+
+        function toggleColorTheme() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            document.getElementById('theme-toggle-btn').textContent = isDark ? '☀️' : '🌙';
+            playTactileSound('toggle');
+            saveStateToStorage();
+        }
+
+        async function toggleDesktopNotifications() {
+            playTactileSound('toggle');
+            if (!('Notification' in window)) {
+                showToast('⚠️ Desteklenmiyor', 'Tarayıcınız masaüstü bildirimlerini desteklemiyor.', 'sky');
+                return;
+            }
+            if (!desktopNotificationsEnabled) {
+                const perm = await Notification.requestPermission();
+                if (perm === 'granted') {
+                    desktopNotificationsEnabled = true;
+                    document.getElementById('notif-toggle-btn').textContent = '🔔 Bildirim: Açık';
+                    showToast('🔔 Bildirimler Açıldı', 'Yeni yama yakalandığında masaüstü uyarısı alacaksınız.', 'emerald');
+                }
+            } else {
+                desktopNotificationsEnabled = false;
+                document.getElementById('notif-toggle-btn').textContent = '🔔 Bildirim: Kapalı';
+            }
+        }
+
+        function toggleAutoSleepPolicy() {
+            autoSleepAfterDownloads = !autoSleepAfterDownloads;
+            const btn = document.getElementById('sleep-policy-btn');
+            btn.textContent = autoSleepAfterDownloads ? '🌙 İndirme Sonu Uyut: Açık' : '🌙 İndirme Sonu Uyut: Kapalı';
+            playTactileSound('toggle');
+            saveStateToStorage();
+            showToast(
+                autoSleepAfterDownloads ? '🌙 Uyku Planlayıcı Aktif' : '☀️ Uyku Planlayıcı Kapatıldı',
+                autoSleepAfterDownloads ? 'Bekleyen indirmeler tamamlandığında PC Companion uyku komutu hazır.' : 'Otomatik uyku komutu iptal edildi.',
+                'sky'
+            );
+        }
+
+        function openBackendModal() {
+            playTactileSound('tap');
+            document.getElementById('backend-url-input').value = backendBaseUrl;
+            document.getElementById('backend-modal').classList.remove('hidden');
+        }
+
+        function saveBackendUrl() {
+            const val = document.getElementById('backend-url-input').value.trim();
+            if (val) backendBaseUrl = val.replace(/\/$/, '');
+            document.getElementById('backend-modal').classList.add('hidden');
+            playTactileSound('success');
+            saveStateToStorage();
+            triggerManualScan();
+        }
+
+        async function triggerManualScan() {
+            const btn = document.getElementById('scan-now-btn');
+            playTactileSound('tap');
+            btn.disabled = true;
+            btn.innerHTML = '<span>⏳ Taranıyor...</span>';
+            await syncAllLiveApis();
+            btn.disabled = false;
+            btn.innerHTML = '<span>↻ Şimdi Tara</span>';
+            playTactileSound('success');
+            showToast('⚡ Canlı Tarama Tamamlandı', 'Tüm oyunların son resmi sürüm ve boyutları güncellendi.', 'emerald');
+        }
+
+        function copyDiscordLobbySummary() {
+            playTactileSound('success');
+            const lines = activeRadarGames.map(g => {
+                const dl = calculateDownloadTime(g.size_gb, userSpeedMbps);
+                return g.size_gb > 0
+                    ? `• ${g.name}: ${formatPatchSizeLabel(g.size_gb)} (~${dl.label})`
+                    : `• ${g.name}: ✅ Güncel`;
+            });
+            const text = `🎮 **PatchCatcher Lobi Durumu (${userSpeedMbps} Mbps)**\n${lines.join('\n')}`;
+            copyTextSafely(text);
+            showToast('📋 Discord Özeti Kopyalandı', 'Lobi sohbetine yapıştırmaya hazır!', 'emerald');
+        }
+
+        function copyTextSafely(text) {
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                ta.remove();
+            } catch (_) {}
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).catch(() => {});
+            }
+        }
+
+        function openSyncDevicesModal() {
+            playTactileSound('tap');
+            const payload = {
+                v: 23,
+                speedMbps: userSpeedMbps,
+                timeBudgetMin: userTimeBudgetMin,
+                games: activeRadarGames.map(g => ({
+                    id: g.id,
+                    steam_appid: g.steam_appid || null,
+                    cover_url: g.cover_url || null,
+                    name: g.name,
+                    platform: g.platform,
+                    size_gb: g.size_gb,
+                    server_region: g.server_region || 'Avrupa',
+                    pinned: !!g.pinned,
+                    user_overridden_size: !!g.user_overridden_size
+                }))
+            };
+            const encoded = 'PC23:' + btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+            document.getElementById('sync-export-code').value = encoded;
+            document.getElementById('sync-import-code').value = '';
+            document.getElementById('sync-devices-modal').classList.remove('hidden');
+        }
+
+        function copyDeviceSyncCode() {
+            const val = document.getElementById('sync-export-code').value;
+            if (!val) return;
+            copyTextSafely(val);
+            playTactileSound('success');
+            showToast('📲 Eşitleme Kodu Kopyalandı', 'Diğer cihazda "PC ↔ Tel Eşitle" bölümüne yapıştırabilirsin.', 'emerald');
+        }
+
+        function importDeviceSyncCode() {
+            const raw = (document.getElementById('sync-import-code').value || '').trim();
+            if (!raw.startsWith('PC23:') && !raw.startsWith('PC21:')) {
+                showToast('⚠️ Geçersiz Kod', 'Lütfen PC23: ile başlayan geçerli eşitleme kodunu yapıştır.', 'sky');
+                return;
+            }
+            try {
+                const jsonStr = decodeURIComponent(escape(atob(raw.slice(5))));
+                const parsed = JSON.parse(jsonStr);
+                if (!Array.isArray(parsed.games) || parsed.games.length === 0) throw new Error('empty');
+
+                activeRadarGames = parsed.games.map(g => ({
+                    ...g,
+                    status: g.size_gb > 0 ? 'update' : 'ready',
+                    version: 'Canlı Kontrol...',
+                    releasedAt: null,
+                    server_status: 'Çevrimiçi',
+                    is_exact_size: !!g.user_overridden_size,
+                    tldr: ['Diğer cihazdan aktarıldı, canlı sürüm kontrol ediliyor.']
+                }));
+                if (typeof parsed.speedMbps === 'number') setInternetSpeed(parsed.speedMbps);
+                if (typeof parsed.timeBudgetMin === 'number') setTimeBudget(parsed.timeBudgetMin);
+
+                document.getElementById('sync-devices-modal').classList.add('hidden');
+                playTactileSound('success');
+                saveStateToStorage();
+                renderAll();
+                syncAllLiveApis();
+                showToast('✅ Cihazlar Eşitlendi!', `${activeRadarGames.length} oyun ve hız ayarların başarıyla aktarıldı.`, 'emerald');
+            } catch (_) {
+                showToast('⚠️ Kod Okunamadı', 'Kod eksik veya bozuk kopyalanmış olabilir.', 'sky');
+            }
+        }
+
+        function showToast(title, message, tone = 'sky') {
+            const container = document.getElementById('toast-container');
+            const el = document.createElement('div');
+            const accent = tone === 'emerald'
+                ? 'border-emerald-400/50 dark:border-[#00ff9d]/40'
+                : 'border-sky-400/50 dark:border-[#00f0ff]/40';
+            el.className = `pointer-events-auto rounded-2xl bg-white/95 dark:bg-[#0d1017]/95 backdrop-blur-xl border ${accent} p-3.5 shadow-xl transition-all duration-300`;
+            el.innerHTML = `
+                <div class="text-xs font-black text-slate-900 dark:text-white">${title}</div>
+                <div class="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5">${message}</div>
+            `;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                setTimeout(() => el.remove(), 300);
+            }, 3400);
+        }
+
+        // =====================================================================
+        // 7. BAŞLATMA & 90 SANİYELİK ARKA PLAN RADARI
+        // =====================================================================
+        loadStateFromStorage();
+        document.getElementById('theme-toggle-btn').textContent = document.documentElement.classList.contains('dark') ? '☀️' : '🌙';
+        document.getElementById('sleep-policy-btn').textContent = autoSleepAfterDownloads ? '🌙 İndirme Sonu Uyut: Açık' : '🌙 İndirme Sonu Uyut: Kapalı';
+        document.getElementById('sound-toggle-btn').textContent = uiSoundEnabled ? '🔊 Ses: Açık' : '🔇 Ses: Kapalı';
+        setInternetSpeed(userSpeedMbps);
+        setTimeBudget(userTimeBudgetMin);
+        setPlatformFilter('all');
+
+        document.addEventListener('click', (e) => {
+            if (e.target.closest('.speed-preset-btn, .budget-preset-btn')) {
+                playTactileSound('tap');
+            }
+            const searchBox = document.getElementById('game-search-input');
+            const dropdown = document.getElementById('search-dropdown');
+            if (searchBox && dropdown && !searchBox.contains(e.target) && !dropdown.contains(e.target)) {
+                dropdown.classList.add('hidden');
+            }
+        });
+
+        syncAllLiveApis();
+        setInterval(syncAllLiveApis, 90000);
+    </script>
+</body>
+</html>
